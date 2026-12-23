@@ -1978,25 +1978,23 @@
         box-shadow: 0 -18px 50px rgba(0,0,0,.75);
         transform: none !important; transform-origin: 50% 30%; contain: layout paint style; }
     .m-cine :is(.card, .rs-item)::after { content: ''; position: absolute; inset: 0; z-index: 20; border-radius: inherit; pointer-events: none;
-        border-top: 1px solid var(--c); box-shadow: inset 0 0 28px -12px var(--c); opacity: 0; transition: opacity .8s; }
-    .m-cine :is(.card, .rs-item).m-in::after { opacity: 1; }
-    .m-cine .m-dim { position: absolute; inset: 0; z-index: 30; background: #000; opacity: 0; pointer-events: none; }
-    .m-cine .m-sweep { position: absolute; top: -20%; bottom: -20%; left: 0; width: 55%; z-index: 19; pointer-events: none; opacity: 0;
-        background: linear-gradient(90deg, transparent, rgba(255,255,255,.16), transparent); }
-    .m-cine .m-in > .m-sweep { animation: mSweep 1.3s .25s cubic-bezier(.4,0,.2,1) both; }
-    @keyframes mSweep { from { opacity: 1; transform: translateX(-120%) skewX(-18deg); } to { opacity: 1; transform: translateX(260%) skewX(-18deg); } }
-
-    .m-cine .card { display: flex; flex-direction: column; justify-content: center; padding: 56px 0 20px; }
+        border-top: 1px solid var(--c); box-shadow: inset 0 0 28px -12px var(--c); }
+    .m-cine .card { display: flex; flex-direction: column; justify-content: center; padding: 56px 0 calc(20px + var(--bar, 0px)); }
+    /* карточка закрывает экран целиком, даже когда адресная строка прячется: снизу не просвечивает */
+    @supports (height: 100lvh) and (height: 100svh) {
+        html.m-cine { --bar: calc(100lvh - 100svh); }
+        .m-cine .card, .m-cine .rs-item { height: 100lvh; box-sizing: border-box; }
+        .m-cine .rs-item { padding-bottom: var(--bar); }
+    }
     /* пауза после каждой карточки: она стоит целиком и кнопки нажимаются, только потом наезжает следующая */
     .m-cine .cards-container .card { margin-bottom: calc(var(--scr) * .45); }
     .m-cine .cards-container .card:last-child { margin-bottom: 0; }
     .m-cine .cards-container::after { content: ''; display: block; height: calc(var(--scr) * .45); }
     .m-cine .card-image-wrapper { position: absolute; inset: 0; height: 100%; border: 0; }
     .m-cine .card-image-wrapper::after { height: 100%; background: linear-gradient(to top, #050508 8%, rgba(5,5,8,.7) 50%, rgba(5,5,8,.35)); }
-    .m-cine .card-image, .m-cine .card-image-wrapper:hover .card-image { filter: none; opacity: .75; transform: scale(1.35); transition: transform 1.8s cubic-bezier(.16,1,.3,1); }
-    .m-cine .card.m-in .card-image { transform: scale(1.04); }
+    .m-cine .card-image, .m-cine .card-image-wrapper:hover .card-image { filter: none; opacity: .75; transform: none; transition: none; }
     .m-cine .card-status { top: 18px; right: 18px; z-index: 6; }
-    .m-cine .card > :is(.m-shot, .card-content, .card-buttons, .m-desc, .m-more) { position: relative; z-index: 5; flex: none; opacity: 0; }
+    .m-cine .card > :is(.m-shot, .card-content, .card-buttons, .m-desc, .m-more) { position: relative; z-index: 5; flex: none; }
     .m-cine .m-shot { margin: auto 14px 0; border-radius: 16px; overflow: hidden; border: 1px solid var(--c); box-shadow: 0 0 44px -6px var(--c); pointer-events: none; }
     .m-cine .m-shot img { display: block; width: 100%; aspect-ratio: 940 / 523; object-fit: cover; }
     .m-cine .card-content { margin-top: 22px; padding: 0 20px; background: none; text-align: center; pointer-events: none; }
@@ -2009,19 +2007,10 @@
     .m-cine .card-buttons { padding: 16px 20px 0; }
     .m-cine .card-btn { padding: 16px 0; font-size: 1rem; }
 
-    .m-cine .card.m-in > .m-shot { animation: mShot 1s .08s cubic-bezier(.16,1,.3,1) both; }
-    .m-cine .card.m-in > .card-content { animation: mUp .8s .25s cubic-bezier(.16,1,.3,1) both; }
-    .m-cine .card.m-in > .m-desc { animation: mUp .8s .35s cubic-bezier(.16,1,.3,1) both; }
-    .m-cine .card.m-in > .m-more { animation: mUp .8s .45s cubic-bezier(.16,1,.3,1) both; }
-    .m-cine .card.m-in > .card-buttons { animation: mUp .5s .1s cubic-bezier(.16,1,.3,1) both; }
-    @keyframes mShot { from { opacity: 0; transform: perspective(900px) translateY(90px) rotateX(48deg) scale(.82); } to { opacity: 1; transform: none; } }
-    @keyframes mUp { from { opacity: 0; transform: translateY(42px); } to { opacity: 1; transform: none; } }
-
     /* --- «Наши разработки»: скриншот по центру, его размытая копия на весь экран --- */
     .m-cine .rs-item { display: flex; align-items: center; justify-content: center; }
     .m-cine .rs-item .m-blur { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: .4; }
-    .m-cine .rs-item img { position: relative; width: calc(100% - 20px); height: auto; aspect-ratio: 940 / 523; border-radius: 16px; box-shadow: 0 0 50px -4px var(--c), 0 30px 60px rgba(0,0,0,.7); opacity: 0; }
-    .m-cine .rs-item.m-in img { animation: mShot 1.1s cubic-bezier(.16,1,.3,1) both; }
+    .m-cine .rs-item img { position: relative; width: calc(100% - 20px); height: auto; aspect-ratio: 940 / 523; border-radius: 16px; box-shadow: 0 0 50px -4px var(--c), 0 30px 60px rgba(0,0,0,.7); }
 
     /* --- появление остальных элементов --- */
     .m-cine .m-rv { opacity: 0; }
@@ -2050,7 +2039,7 @@
 
     /* --- телефон повернули боком: всё помещается по высоте --- */
     @media (orientation: landscape) and (max-height: 500px) {
-        .m-cine .card { padding: 10px 0; }
+        .m-cine .card { padding: 10px 0 calc(10px + var(--bar, 0px)); }
         .m-cine .m-shot { width: min(60%, 68vh); margin: auto auto 0; }
         .m-cine .m-desc { display: none; }
         .m-cine .card-content { margin-top: 8px; }
@@ -2064,7 +2053,6 @@
 
     @media (prefers-reduced-motion: reduce) {
         .m-cine .m-in, .m-cine .m-in > * , .m-cine .m-in img { animation-duration: .01s !important; animation-delay: 0s !important; }
-        .m-cine .card-image { transition: none; }
     }
     </style>
     <script>
@@ -4731,7 +4719,6 @@
     var cards = $$('.card'), shots = $$('.rs-item');
     cards.concat(shots).forEach(function (card, i) {
         card.style.setProperty('--c', COLORS[i % COLORS.length]);
-        card.appendChild(el('div', 'm-sweep')); card.appendChild(el('div', 'm-dim'));
         var img = card.querySelector('img');
         if (card.classList.contains('rs-item')) {
             var blur = el('canvas', 'm-blur'); blur.width = 24; blur.height = 48;
@@ -4790,16 +4777,6 @@
     var stacks = [cards, shots], screens = $$('.launcher-section, .funpay-section, .wheel-section, .active-users-section, .socials-section');
     var SCREEN_COLORS = { 'launcher-section': '#06b6d4', 'funpay-section': '#7c3aed', 'wheel-section': '#ff5500', 'active-users-section': '#ff003c', 'socials-section': '#2563eb' };
     var queued = false, color = '';
-    function set(c, cover) {
-        cover = Math.round(cover * 200) / 200;
-        if (c._cover === cover) return;                    // стили трогаем только когда что-то изменилось
-        c._cover = cover;
-        var moving = cover > 0 && cover < 1;
-        c.style.willChange = moving ? 'transform' : '';
-        c.style.setProperty('transform', moving ? 'scale(' + (1 - cover * 0.1) + ')' : 'none', 'important');
-        c.querySelector('.m-dim').style.opacity = cover * 0.85;
-        c.style.visibility = cover >= 1 ? 'hidden' : '';   // полностью закрытые карточки не рисуются
-    }
     function frame() {
         queued = false;
         var vh = window.innerHeight, next = '';
@@ -4810,11 +4787,11 @@
         stacks.forEach(function (list, k) {
             var rects = all[k];
             list.forEach(function (c, i) {
-                var r = rects[i], n = rects[i + 1];
-                set(c, n ? Math.max(0, Math.min(1, 1 - n.top / c.offsetHeight)) : 0);
-                if (r.top < vh * 0.7 && r.bottom > vh * 0.3) {
-                    c.classList.add('m-in'); if (r.top < vh * 0.5) next = c.style.getPropertyValue('--c');
-                } else if (r.top >= vh) c.classList.remove('m-in');
+                var r = rects[i], far = rects[i + 2];
+                // не рисуем только те карточки, что закрыты уже двумя следующими: при быстром пролистывании назад не мелькает пустота
+                var hide = !!far && far.top <= 0;
+                if (c._hide !== hide) { c._hide = hide; c.style.visibility = hide ? 'hidden' : ''; }
+                if (r.top < vh * 0.5 && r.bottom > vh * 0.3) next = c.style.getPropertyValue('--c');
             });
         });
         screens.forEach(function (s, i) {
