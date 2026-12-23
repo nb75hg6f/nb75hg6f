@@ -1990,12 +1990,14 @@
     .m-cine .cards-container .card { margin-bottom: calc(var(--scr) * .45); }
     .m-cine .cards-container .card:last-child { margin-bottom: 0; }
     .m-cine .cards-container::after { content: ''; display: block; height: calc(var(--scr) * .45); }
-    .m-cine .card-image-wrapper { position: absolute; inset: 0; height: 100%; border: 0; }
-    .m-cine .card-image-wrapper::after { height: 100%; background: linear-gradient(to top, #050508 8%, rgba(5,5,8,.7) 50%, rgba(5,5,8,.35)); }
-    .m-cine .card-image, .m-cine .card-image-wrapper:hover .card-image { filter: none; opacity: .75; transform: none; transition: none; }
+    /* картинка по ширине экрана, без растягивания на всю высоту (иначе пиксели) */
+    .m-cine .card > .card-image-wrapper { position: relative; z-index: 5; flex: 0 1 56.25vw; height: auto; min-height: 0; margin: auto 0 0; border: 0;
+        -webkit-mask-image: linear-gradient(transparent, #000 10%, #000 86%, transparent); mask-image: linear-gradient(transparent, #000 10%, #000 86%, transparent); }
+    .m-cine .card-image-wrapper::after { display: none; }
+    .m-cine .card-image, .m-cine .card-image-wrapper:hover .card-image { position: absolute; inset: 0; filter: none; opacity: 1; transform: none; transition: none; }
     .m-cine .card-status { top: 18px; right: 18px; z-index: 6; }
     .m-cine .card > :is(.m-shot, .card-content, .card-buttons, .m-desc, .m-more) { position: relative; z-index: 5; flex: none; }
-    .m-cine .m-shot { margin: auto 14px 0; border-radius: 16px; overflow: hidden; border: 1px solid var(--c); box-shadow: 0 0 44px -6px var(--c); pointer-events: none; }
+    .m-cine .m-shot { margin: 8px 14px 0; border-radius: 16px; overflow: hidden; border: 1px solid var(--c); box-shadow: 0 0 44px -6px var(--c); pointer-events: none; }
     .m-cine .m-shot img { display: block; width: 100%; aspect-ratio: 940 / 523; object-fit: cover; }
     .m-cine .card-content { margin-top: 22px; padding: 0 20px; background: none; text-align: center; pointer-events: none; }
     .m-cine .card:not(:has(.m-shot)) .card-content { margin-top: auto; }
@@ -2009,7 +2011,7 @@
 
     /* --- «Наши разработки»: скриншот по центру, его размытая копия на весь экран --- */
     .m-cine .rs-item { display: flex; align-items: center; justify-content: center; }
-    .m-cine .rs-item .m-blur { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: .4; }
+    .m-cine :is(.card, .rs-item) .m-blur { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: .4; }
     .m-cine .rs-item img { position: relative; width: calc(100% - 20px); height: auto; aspect-ratio: 940 / 523; border-radius: 16px; box-shadow: 0 0 50px -4px var(--c), 0 30px 60px rgba(0,0,0,.7); }
 
     /* --- появление остальных элементов --- */
@@ -4720,16 +4722,20 @@
     cards.concat(shots).forEach(function (card, i) {
         card.style.setProperty('--c', COLORS[i % COLORS.length]);
         var img = card.querySelector('img');
-        if (card.classList.contains('rs-item')) {
+        /* размытый фон из той же картинки: рисуется в крошечный canvas, почти бесплатно */
+        var isShot = card.classList.contains('rs-item');
+        if (img) {
             var blur = el('canvas', 'm-blur'); blur.width = 24; blur.height = 48;
-            card.insertBefore(blur, img);
-            var paint = function () {
-                var ctx = blur.getContext('2d'), w = img.naturalWidth, h = img.naturalHeight;
-                if (ctx && w) ctx.drawImage(img, w * 0.3, 0, w * 0.4, h, 0, 0, 24, 48);
-            };
-            if (img.complete) paint(); else img.addEventListener('load', paint);
-            return;
+            card.insertBefore(blur, card.firstChild);
+            (function (img, blur) {
+                var paint = function () {
+                    var ctx = blur.getContext('2d'), w = img.naturalWidth, h = img.naturalHeight;
+                    if (ctx && w) ctx.drawImage(img, w * 0.3, 0, w * 0.4, h, 0, 0, 24, 48);
+                };
+                if (img.complete) paint(); else img.addEventListener('load', paint);
+            })(img, blur);
         }
+        if (isShot) return;
 
         var content = card.querySelector('.card-content'), buttons = card.querySelector('.card-buttons');
         var src = card.getAttribute('data-sp-img');
