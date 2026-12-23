@@ -1954,8 +1954,8 @@
     /* --- свет: фоновые пятна меняют цвет под текущий экран --- */
     #m-light, #m-bar { display: none; }
     .m-cine #m-light { display: block; position: fixed; left: 0; top: 0; width: 100%; height: var(--lvh-js, 100vh); z-index: -1; overflow: hidden; pointer-events: none; }
-    .m-cine #m-light i { position: absolute; left: -75vw; top: -40vw; width: 250vw; height: calc(var(--lvh-js, 100vh) + 80vw); opacity: 0; transition: opacity .7s;
-        background: radial-gradient(75vw 75vw at 30% 22%, var(--lc), transparent), radial-gradient(85vw 85vw at 70% 80%, var(--lc), transparent); }
+    .m-cine #m-light i { position: absolute; left: -75vw; top: -40vw; width: 62.5vw; height: calc((var(--lvh-js, 100vh) + 80vw) / 4); transform-origin: 0 0; transform: scale(4); opacity: 0; transition: opacity .7s;
+        background: radial-gradient(18.75vw 18.75vw at 30% 22%, var(--lc), transparent), radial-gradient(21.25vw 21.25vw at 70% 80%, var(--lc), transparent); }
     .m-cine #m-light i.on { opacity: .3; }
     .m-cine #m-bar { display: block; position: fixed; left: 0; top: 0; width: 100%; height: 3px; z-index: 9000; transform-origin: 0 50%; transform: scaleX(0);
         background: linear-gradient(90deg, #ff003c, #ff5cf0, #38e8ff); box-shadow: 0 0 14px #ff003c; pointer-events: none; }
@@ -1987,6 +1987,10 @@
     @keyframes mSweep { from { opacity: 1; transform: translateX(-120%) skewX(-18deg); } to { opacity: 1; transform: translateX(260%) skewX(-18deg); } }
 
     .m-cine .card { display: flex; flex-direction: column; justify-content: center; padding: 56px 0 20px; }
+    /* пауза после каждой карточки: она стоит целиком и кнопки нажимаются, только потом наезжает следующая */
+    .m-cine .cards-container .card { margin-bottom: calc(var(--scr) * .45); }
+    .m-cine .cards-container .card:last-child { margin-bottom: 0; }
+    .m-cine .cards-container::after { content: ''; display: block; height: calc(var(--scr) * .45); }
     .m-cine .card-image-wrapper { position: absolute; inset: 0; height: 100%; border: 0; }
     .m-cine .card-image-wrapper::after { height: 100%; background: linear-gradient(to top, #050508 8%, rgba(5,5,8,.7) 50%, rgba(5,5,8,.35)); }
     .m-cine .card-image, .m-cine .card-image-wrapper:hover .card-image { filter: none; opacity: .75; transform: scale(1.35); transition: transform 1.8s cubic-bezier(.16,1,.3,1); }
@@ -2009,7 +2013,7 @@
     .m-cine .card.m-in > .card-content { animation: mUp .8s .25s cubic-bezier(.16,1,.3,1) both; }
     .m-cine .card.m-in > .m-desc { animation: mUp .8s .35s cubic-bezier(.16,1,.3,1) both; }
     .m-cine .card.m-in > .m-more { animation: mUp .8s .45s cubic-bezier(.16,1,.3,1) both; }
-    .m-cine .card.m-in > .card-buttons { animation: mUp .8s .55s cubic-bezier(.16,1,.3,1) both; }
+    .m-cine .card.m-in > .card-buttons { animation: mUp .5s .1s cubic-bezier(.16,1,.3,1) both; }
     @keyframes mShot { from { opacity: 0; transform: perspective(900px) translateY(90px) rotateX(48deg) scale(.82); } to { opacity: 1; transform: none; } }
     @keyframes mUp { from { opacity: 0; transform: translateY(42px); } to { opacity: 1; transform: none; } }
 
@@ -2043,6 +2047,20 @@
     .m-cine #spotlight .sp-bd { background: rgba(3,3,5,.96); }
     .m-cine #spotlight .sp-text, .m-cine #spotlight .sp-text .w, .m-cine #spotlight .sp-img-in img { filter: none !important; }
     .m-cine #spotlight .sp-img-in { box-shadow: none; }
+
+    /* --- телефон повернули боком: всё помещается по высоте --- */
+    @media (orientation: landscape) and (max-height: 500px) {
+        .m-cine .card { padding: 10px 0; }
+        .m-cine .m-shot { width: min(60%, 68vh); margin: auto auto 0; }
+        .m-cine .m-desc { display: none; }
+        .m-cine .card-content { margin-top: 8px; }
+        .m-cine .card-title { font-size: 1.2rem; }
+        .m-cine .m-more { margin-top: 6px; padding: 6px 14px; }
+        .m-cine .card-buttons { padding-top: 8px; }
+        .m-cine .card-btn { padding: 10px 0; }
+        .m-cine .rs-item img { width: min(calc(100% - 20px), 150vh); }
+        .m-cine .launcher-3d { width: min(100vw, 140vh); }
+    }
 
     @media (prefers-reduced-motion: reduce) {
         .m-cine .m-in, .m-cine .m-in > * , .m-cine .m-in img { animation-duration: .01s !important; animation-delay: 0s !important; }
@@ -3992,7 +4010,7 @@
         </div>
     </footer>
 
-    <script src="launcher3d.js?v=4" defer></script>
+    <script src="launcher3d.js?v=7" defer></script>
     <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
 
     <script>
@@ -4699,11 +4717,13 @@
     var COLORS = ['#ff003c', '#a855f7', '#22d3ee', '#f97316', '#10b981', '#3b82f6', '#ec4899'];
     var touch = window.matchMedia('(hover: none)').matches;
 
-    var light = el('div'); light.id = 'm-light'; var layers = {}, active = null;
+    var light = el('div'); light.id = 'm-light';
+    var layers = [el('i'), el('i')], cur = 0;                 // только два слоя: меньше видеопамяти
+    light.appendChild(layers[0]); light.appendChild(layers[1]);
     function setLight(c) {
-        if (!layers[c]) { layers[c] = el('i'); layers[c].style.setProperty('--lc', c); light.appendChild(layers[c]); layers[c].offsetWidth; }
-        if (active) active.classList.remove('on');
-        active = layers[c]; active.classList.add('on');
+        cur ^= 1;
+        layers[cur].style.setProperty('--lc', c);
+        layers[cur].classList.add('on'); layers[cur ^ 1].classList.remove('on');
     }
     var bar = el('div'); bar.id = 'm-bar';
     document.querySelector('.video-overlay').after(light); document.body.appendChild(bar);
